@@ -14,14 +14,14 @@ import net.minecraft.world.entity.player.Player;
 public class KeyEvent {
     static boolean wasPressedSailKey = false;
 
-    public static void onKeyInput(int key, int scanCode, int action, int modifiers) {
+    public static void onKeyInput(int action, net.minecraft.client.input.KeyEvent event) {
         final Player player;
         if ((player = Minecraft.getInstance().player) == null) return;
 
         if (player.getVehicle() instanceof GroundCannonEntity cannon) {
             if (Minecraft.getInstance().options.keyJump.isDown()) {
                 cannon.trigger(player);
-            } else if (ModGameOptions.ENTER_CANNON_BARREL_KEY.matches(key, scanCode) && action == InputConstants.PRESS) {
+            } else if (ModGameOptions.ENTER_CANNON_BARREL_KEY.matches(event) && action == InputConstants.PRESS) {
                 cannon.putEntityIntoBarrel(player);
             }
         }

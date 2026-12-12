@@ -48,7 +48,7 @@ public class ModItemsImpl {
         } else {
             //VANILLA CREATIVE MENU TAB
             CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COLORED_BLOCKS).register(entries -> {
-                entries.insertBefore(Items.WHITE_BANNER, ModItems.SAIL);
+                entries.insertBefore(Items.WHITE_WOOL, ModItems.SAIL);
             });
 
             CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {

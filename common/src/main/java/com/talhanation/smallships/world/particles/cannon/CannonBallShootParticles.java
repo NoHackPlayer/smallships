@@ -56,7 +56,7 @@ public class CannonBallShootParticles extends CompoundParticles {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         @Nullable
         @Override
-        public Particle createParticle(SimpleParticleType particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+        public Particle createParticle(SimpleParticleType particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, net.minecraft.util.RandomSource random) {
             return new CannonBallShootParticles(clientLevel, d, e, f, g, h, i);
         }
     }

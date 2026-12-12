@@ -24,8 +24,8 @@ public abstract class ShipItem extends BoatItem {
     protected @NotNull AbstractBoat getBoat(@NotNull Level level, @NotNull HitResult hitResult, ItemStack stack, Player player) {
         Ship ship = this.getShip(level, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
         ship.setVariant(type);
-        if (level instanceof ServerLevel serverLevel) {
-            EntityType.<Ship>createDefaultStackConfig(serverLevel, stack, player).accept(ship);
+        if (level instanceof ServerLevel && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            ship.setCustomName(stack.getHoverName());
         }
         return ship;
     }

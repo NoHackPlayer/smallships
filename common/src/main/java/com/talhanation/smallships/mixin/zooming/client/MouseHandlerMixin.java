@@ -28,7 +28,7 @@ public class MouseHandlerMixin {
         if (SmallShipsConfig.Client.shipGeneralCameraZoomEnable.get()) {
             assert this.minecraft.player != null;
             if (!this.minecraft.options.getCameraType().isFirstPerson() && this.minecraft.player.getVehicle() instanceof Ship) {
-                Camera camera = minecraft.gameRenderer.getMainCamera();
+                Camera camera = minecraft.gameRenderer.mainCamera();
                 float shipZoom = Math.min(SmallShipsConfig.Client.shipGeneralCameraZoomMax.get().floatValue(), Math.max(SmallShipsConfig.Client.shipGeneralCameraZoomMin.get().floatValue(), ((CameraZoomAccess) camera).smallships$getShipZoomData() - ((float) scrollDeltaY / 5)));
                 ((CameraZoomAccess) camera).smallships$setShipZoomData(shipZoom);
                 smallships$shouldCancel = true;

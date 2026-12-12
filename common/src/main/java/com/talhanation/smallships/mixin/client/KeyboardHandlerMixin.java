@@ -17,9 +17,9 @@ public class KeyboardHandlerMixin {
     private Minecraft minecraft;
 
     @Inject(method = "keyPress", at=@At("TAIL"))
-    public void keyPress(long l, int i, int j, int k, int m, CallbackInfo ci) {
-        if (l == this.minecraft.getWindow().getWindow()) {
-            KeyEvent.onKeyInput(i, j, k, m);
+    public void keyPress(long window, int action, net.minecraft.client.input.KeyEvent event, CallbackInfo ci) {
+        if (window == this.minecraft.getWindow().handle()) {
+            KeyEvent.onKeyInput(action, event);
         }
     }
 }

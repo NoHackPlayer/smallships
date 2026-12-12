@@ -77,7 +77,7 @@ public class CannonPoofParticles extends CompoundParticles {
         @Nullable
         @Override
         public Particle createParticle(DyedCannonShootOptions particleOptions, ClientLevel clientLevel, double x, double y, double z,
-                                       double vx, double vy, double vz) {
+                                       double vx, double vy, double vz, net.minecraft.util.RandomSource random) {
             DyeColor color = particleOptions.dyeColor();
             Integer col = null;
             if (color != null) {
@@ -91,7 +91,7 @@ public class CannonPoofParticles extends CompoundParticles {
         @Nullable
         @Override
         public Particle createParticle(SimpleParticleType particleOptions, ClientLevel clientLevel, double x, double y, double z,
-                                       double vx, double vy, double vz) {
+                                       double vx, double vy, double vz, net.minecraft.util.RandomSource random) {
             return new CannonPoofParticles(clientLevel, x, y, z, vx, vy, vz);
         }
     }

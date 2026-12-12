@@ -45,7 +45,7 @@ public abstract class AbstractCannonBall extends AbstractHurtingProjectile imple
         this.moveOrInterpolateTo(new Vec3(startPos.x, startPos.y, startPos.z), this.getYRot(), this.getXRot());
         this.reapplyPosition();
         this.setDeltaMovement(deltaMovement.x, deltaMovement.y, deltaMovement.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
 
         this.shoot(direction.x(), direction.y(), direction.z(), cannonSpeedMultiplier, cannonAccuracy);
         this.level().addFreshEntity(this);

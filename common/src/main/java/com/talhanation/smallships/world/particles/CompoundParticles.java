@@ -55,10 +55,7 @@ public abstract class CompoundParticles extends Particle {
     }
 
     @Override
-    public final void render(VertexConsumer vertexConsumer, Camera camera, float f) { }
-
-    @Override
-    public final ParticleRenderType getRenderType() {
+    public final ParticleRenderType getGroup() {
         return ParticleRenderType.NO_RENDER;
     }
 }

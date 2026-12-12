@@ -28,9 +28,7 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
     private int origTopPos;
 
     public ShipContainerScreen(ShipContainerMenu shipContainerMenu, Inventory inventory, Component component) {
-        super(shipContainerMenu, inventory, component);
-        this.imageHeight = 114 + this.getMenu().getRowCount() * 18;
-        this.imageWidth = 256;
+        super(shipContainerMenu, inventory, component, 256, 114 + shipContainerMenu.getRowCount() * 18);
         this.inventoryLabelY = this.imageHeight - 94;
         this.containerShip = shipContainerMenu.getContainerShip();
 
@@ -46,7 +44,7 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
     }
 
     @Override
-    protected void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int k = offset + (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RESOURCE_LOCATION, k, l, 0F, 0F, this.imageWidth, this.rowCount * 18 + 17, 256, 256);

@@ -93,22 +93,23 @@ public class GroundCannonEntity extends Minecart implements ICannon {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
         DyeColor dye;
-        if ((dye = this.getDye()) != null) tag.putString("Dye", dye.getSerializedName());
-        this.getEntityInBarrelUUID().ifPresent(uuid -> tag.putString("EntityInBarrelUUID", uuid.toString()));
+        if ((dye = this.getDye()) != null) output.putString("Dye", dye.getSerializedName());
+        this.getEntityInBarrelUUID().ifPresent(uuid -> output.putString("EntityInBarrelUUID", uuid.toString()));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("Dye")) {
-            this.setDye(DyeColor.byName(tag.getString("Dye").orElseThrow(), null));
-        }
-        if (tag.contains("EntityInBarrelUUID")) {
-            this.setEntityInBarrelUUID(java.util.UUID.fromString(tag.getString("EntityInBarrelUUID").orElseThrow()));
-        }
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getString("Dye").ifPresent(s -> this.setDye(DyeColor.byName(s, null)));
+        input.getString("EntityInBarrelUUID").ifPresent(s -> this.setEntityInBarrelUUID(java.util.UUID.fromString(s)));
+    }
+
+    public void loadCustomTag(CompoundTag tag) {
+        tag.getString("Dye").ifPresent(s -> this.setDye(DyeColor.byName(s, null)));
+        tag.getString("EntityInBarrelUUID").ifPresent(s -> this.setEntityInBarrelUUID(java.util.UUID.fromString(s)));
     }
 
     public Cannon getCannon() {
@@ -158,7 +159,7 @@ public class GroundCannonEntity extends Minecart implements ICannon {
             Iterator it = list.iterator();
             while (it.hasNext()) {
                 Entity entity = (Entity) it.next();
-                boolean isEntityTypeAllowed = !(entity instanceof Player) && !(entity instanceof IronGolem) && !(entity instanceof AbstractMinecart);
+                boolean isEntityTypeAllowed = !(entity instanceof Player) && !(entity instanceof IronGolem) && !(entity instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart);
                 boolean isBarrelEmpty = this.getPassengerInBarrel() == null;
                 if (isEntityTypeAllowed && isBarrelEmpty && !entity.isPassenger()) {
                     this.tryPuttingIntoBarrel(entity);
@@ -168,7 +169,7 @@ public class GroundCannonEntity extends Minecart implements ICannon {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+    public InteractionResult interact(Player player, InteractionHand interactionHand, Vec3 location) {
         /* copied from Minecart.interact */
         if (this.itemInteraction(player, interactionHand)) {
             return InteractionResult.CONSUME;
@@ -186,10 +187,11 @@ public class GroundCannonEntity extends Minecart implements ICannon {
     protected boolean itemInteraction(Player player, InteractionHand interactionHand) {
         if (!this.level().isClientSide() && interactionHand == InteractionHand.MAIN_HAND) {
             ItemStack item = player.getMainHandItem();
-            if (item.getItem() instanceof DyeItem dye) {
-                if (!dye.getDyeColor().equals(this.getDye())) {
+            DyeColor dyeColor = item.get(DataComponents.DYE);
+            if (dyeColor != null) {
+                if (!dyeColor.equals(this.getDye())) {
                     item.shrink(1);
-                    this.setDye(dye.getDyeColor());
+                    this.setDye(dyeColor);
                 }
                 return true;
             } else if (item.is(Items.FLINT_AND_STEEL)) {
@@ -318,11 +320,12 @@ public class GroundCannonEntity extends Minecart implements ICannon {
 
     @Override
     public void destroy(ServerLevel level, Item arg) {
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             ItemStack itemStack = new ItemStack(arg);
             itemStack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
             CompoundTag tag = new CompoundTag();
-            this.addAdditionalSaveData(tag);
+            DyeColor dye = this.getDye();
+            if (dye != null) tag.putString("Dye", dye.getSerializedName());
             itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             this.spawnAtLocation(level, itemStack);
         }

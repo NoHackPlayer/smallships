@@ -22,11 +22,18 @@ public interface Bannerable extends Ability {
     }
 
     default void readBannerShipSaveData(CompoundTag tag) {
-        if (tag.get("Banner") instanceof CompoundTag bannerCompound) self().setData(Ship.BANNER, ItemStack.parse(self().registryAccess(), bannerCompound).orElse(ItemStack.EMPTY));
+        if (tag.get("Banner") instanceof CompoundTag bannerCompound) {
+            ItemStack parsed = ItemStack.CODEC.parse(self().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), bannerCompound)
+                    .result().orElse(ItemStack.EMPTY);
+            self().setData(Ship.BANNER, parsed);
+        }
     }
 
     default void addBannerShipSaveData(CompoundTag tag) {
-        if (!self().getData(Ship.BANNER).isEmpty()) tag.put("Banner", self().getData(Ship.BANNER).save(self().registryAccess()));
+        if (!self().getData(Ship.BANNER).isEmpty()) {
+            ItemStack.CODEC.encodeStart(self().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), self().getData(Ship.BANNER))
+                    .result().ifPresent(encoded -> tag.put("Banner", encoded));
+        }
     }
 
     default boolean interactBanner(Player player, InteractionHand interactionHand) {

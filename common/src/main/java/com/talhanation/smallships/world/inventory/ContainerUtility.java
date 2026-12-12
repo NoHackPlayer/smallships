@@ -14,26 +14,33 @@ public class ContainerUtility {
     }
 
     public static void loadAllItems(CompoundTag tag, NonNullList<ItemStack> itemStacks, HolderLookup.Provider levelRegistry) {
-        ListTag listTag = tag.getList("Items").orElseThrow();
+        ListTag listTag = tag.getList("Items").orElseGet(ListTag::new);
+        var ops = levelRegistry.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
 
         for (int i = 0; i < listTag.size(); ++i) {
-            CompoundTag compoundTag = listTag.getCompound(i).orElseThrow();
-            short slot = compoundTag.getShort("Slot").orElseThrow();
-            if (slot < itemStacks.size()) {
-                itemStacks.set(slot, ItemStack.parse(levelRegistry, compoundTag).orElse(ItemStack.EMPTY));
+            CompoundTag compoundTag = listTag.getCompound(i).orElse(null);
+            if (compoundTag == null) continue;
+            short slot = compoundTag.getShortOr("Slot", (short) -1);
+            if (slot >= 0 && slot < itemStacks.size()) {
+                itemStacks.set(slot, ItemStack.CODEC.parse(ops, compoundTag).result().orElse(ItemStack.EMPTY));
             }
         }
     }
 
     public static void saveAllItems(CompoundTag tag, NonNullList<ItemStack> itemStacks, HolderLookup.Provider levelRegistry) {
         ListTag listTag = new ListTag();
+        var ops = levelRegistry.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
 
         for (int i = 0; i < itemStacks.size(); ++i) {
             ItemStack itemStack = itemStacks.get(i);
             if (!itemStack.isEmpty()) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putShort("Slot", (short) i);
-                listTag.add(itemStack.save(levelRegistry, compoundTag));
+                short slot = (short) i;
+                ItemStack.CODEC.encodeStart(ops, itemStack).result().ifPresent(encoded -> {
+                    if (encoded instanceof CompoundTag compound) {
+                        compound.putShort("Slot", slot);
+                        listTag.add(compound);
+                    }
+                });
             }
         }
 

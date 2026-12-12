@@ -93,21 +93,24 @@ public abstract class ContainerShip extends Ship implements HasCustomInventorySc
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    protected void readAdditionalSaveData(@NotNull net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag tag = input.read("SmallShipsContainerData", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         this.readContainerSizeSaveData(tag);
         this.readChestVehicleSaveData(tag, this.registryAccess());
 
-        this.setContainerFillState(tag.getByte("ContainerFillState").orElseThrow());
+        this.setContainerFillState(tag.getByteOr("ContainerFillState", (byte) 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    protected void addAdditionalSaveData(@NotNull net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
         this.addContainerSizeSaveData(tag);
         this.addChestVehicleSaveData(tag, this.registryAccess());
 
         tag.putByte("ContainerFillState", this.getContainerFillState());
+        output.store("SmallShipsContainerData", CompoundTag.CODEC, tag);
     }
 
     @Override
@@ -126,8 +129,8 @@ public abstract class ContainerShip extends Ship implements HasCustomInventorySc
     }
 
     @Override
-    public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand interactionHand) {
-        if(!this.isLocked()) return this.canAddPassenger(player) && !player.isSecondaryUseActive() ? super.interact(player, interactionHand) : this.interactWithContainerVehicle(player);
+    public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand interactionHand, @NotNull net.minecraft.world.phys.Vec3 location) {
+        if(!this.isLocked()) return this.canAddPassenger(player) && !player.isSecondaryUseActive() ? super.interact(player, interactionHand, location) : this.interactWithContainerVehicle(player);
         else return InteractionResult.PASS;
     }
 
@@ -227,22 +230,20 @@ public abstract class ContainerShip extends Ship implements HasCustomInventorySc
         return null;
     }
 
-    @Override
     public void readChestVehicleSaveData(@NotNull CompoundTag tag, HolderLookup.Provider levelRegistry) {
         this.clearItemStacks();
         if (tag.contains("LootTable")) {
-            this.setContainerLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(tag.getString("LootTable").orElseThrow())));
-            this.setContainerLootTableSeed(tag.getLong("LootTableSeed").orElseThrow());
+            this.setContainerLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(tag.getStringOr("LootTable", ""))));
+            this.setContainerLootTableSeed(tag.getLongOr("LootTableSeed", 0L));
         } else {
             ContainerUtility.loadAllItems(tag, this.getItemStacks(), levelRegistry);
             this.resizeContainer(this.getContainerSize());
         }
     }
 
-    @Override
     public void addChestVehicleSaveData(@NotNull CompoundTag tag, HolderLookup.Provider levelRegistry) {
         if (this.getLootTable().isPresent()) {
-            tag.putString("LootTable", this.getLootTable().get().location().toString());
+            tag.putString("LootTable", this.getLootTable().get().identifier().toString());
             if (this.getContainerLootTableSeed() != 0L) {
                 tag.putLong("LootTableSeed", this.getContainerLootTableSeed());
             }

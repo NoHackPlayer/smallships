@@ -65,8 +65,9 @@ public interface Sailable extends Ability {
 
     default boolean interactSail(Player player, InteractionHand interactionHand) {
         ItemStack item = player.getItemInHand(interactionHand);
-        if (item.getItem() instanceof DyeItem dyeItem) {
-            String color = dyeItem.getDyeColor().getName();
+        net.minecraft.world.item.DyeColor dyeColor = item.get(net.minecraft.core.component.DataComponents.DYE);
+        if (dyeColor != null) {
+            String color = dyeColor.getName();
             if (color.equals(self().getData(Ship.SAIL_COLOR))) return false;
             self().setData(Ship.SAIL_COLOR, color);
             if (!player.isCreative()) item.shrink(1);

@@ -159,7 +159,7 @@ public interface Cannonable extends Ability {
 
     default void cannonShipDestroyed(ServerLevel level, Ship ship){
         for(int i = 0; i < getCannonCount(); i++){
-            ship.spawnAtLocation(level, ModItems.CANNON,4);
+            ship.spawnAtLocation(level, new ItemStack(ModItems.CANNON), 4F);
         }
     }
 

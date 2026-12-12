@@ -55,7 +55,7 @@ public class CannonItem extends Item {
             GroundCannonEntity cannon = new GroundCannonEntity(level, pos);
             cannon.setYRot(player.getYRot());
             CustomData data = itemStack.get(DataComponents.CUSTOM_DATA);
-            if (data != null) data.loadInto(cannon);
+            if (data != null) cannon.loadCustomTag(data.copyTag());
             serverLevel.addFreshEntity(cannon);
             serverLevel.gameEvent(GameEvent.ENTITY_PLACE, blockPos, GameEvent.Context.of(useOnContext.getPlayer(), serverLevel.getBlockState(blockPos.below())));
         }

@@ -63,11 +63,10 @@ public abstract class EntityMixin implements IMixinEntity, ICannonProjectile {
 
         thisEntity.setPos(startPos.x, startPos.y, startPos.z);
         thisEntity.setDeltaMovement(direction.x, direction.y, direction.z);
-        thisEntity.hasImpulse = true;
+        thisEntity.needsSync = true;
         if (thisEntity instanceof Player player) {
             player.startAutoSpinAttack(40, 8.0F, null);
         }
-        thisEntity.hurtMarked = true;
     }
 
     @Override

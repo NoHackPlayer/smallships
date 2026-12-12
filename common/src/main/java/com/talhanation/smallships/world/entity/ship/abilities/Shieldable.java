@@ -25,11 +25,13 @@ public interface Shieldable extends Ability {
     }
 
     default void readShieldShipSaveData(CompoundTag tag) {
-        ListTag shieldItems = tag.getList("Shields").orElseThrow();
+        ListTag shieldItems = tag.getList("Shields").orElseGet(ListTag::new);
+        var ops = self().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
 
         for (int i = 0; i < shieldItems.size(); ++i) {
-            CompoundTag compoundTag = shieldItems.getCompound(i).orElseThrow();
-            ItemStack itemStack = ItemStack.parse(self().registryAccess(), compoundTag).orElse(ItemStack.EMPTY);
+            CompoundTag compoundTag = shieldItems.getCompound(i).orElse(null);
+            if (compoundTag == null) continue;
+            ItemStack itemStack = ItemStack.CODEC.parse(ops, compoundTag).result().orElse(ItemStack.EMPTY);
             if (!itemStack.isEmpty()) this.getShields().add(itemStack);
         }
 
@@ -40,13 +42,17 @@ public interface Shieldable extends Ability {
 
     default void addShieldShipSaveData(CompoundTag tag) {
         ListTag shieldItems = new ListTag();
+        var ops = self().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
         for (int i = 0; i < this.getShields().size(); ++i) {
             ItemStack itemStack = this.getShields().get(i);
             if (!itemStack.isEmpty()) {
-                CompoundTag inTag = new CompoundTag();
-                inTag.putByte("Shields", (byte) i);
-                Tag itemTag = itemStack.save(self().registryAccess(), inTag);
-                shieldItems.add(itemTag);
+                int idx = i;
+                ItemStack.CODEC.encodeStart(ops, itemStack).result().ifPresent(itemTag -> {
+                    if (itemTag instanceof CompoundTag compound) {
+                        compound.putByte("Shields", (byte) idx);
+                        shieldItems.add(compound);
+                    }
+                });
             }
         }
         tag.put("Shields", shieldItems);
@@ -54,17 +60,22 @@ public interface Shieldable extends Ability {
 
     default List<ItemStack> getShields() {
         CompoundTag tag = self().getData(Ship.SHIELD_DATA);
-        ListTag shieldItems = tag.getList("Shields").orElseThrow();
+        ListTag shieldItems = tag.getList("Shields").orElseGet(ListTag::new);
+        var ops = self().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
 
         List<ItemStack> shields = new ArrayList<>() {
             private <T> T updateDataAndReturn(T out) {
                 ListTag shieldItems = new ListTag();
                 for (int i = 0; i < this.size(); ++i) {
                     ItemStack itemStack = this.get(i);
-                    CompoundTag inTag = new CompoundTag();
-                    inTag.putByte("Shields", (byte) i);
-                    Tag itemTag = itemStack.save(self().registryAccess(), inTag);
-                    shieldItems.add(itemTag);
+                    if (itemStack.isEmpty()) continue;
+                    int idx = i;
+                    ItemStack.CODEC.encodeStart(ops, itemStack).result().ifPresent(itemTag -> {
+                        if (itemTag instanceof CompoundTag compound) {
+                            compound.putByte("Shields", (byte) idx);
+                            shieldItems.add(compound);
+                        }
+                    });
                 }
                 CompoundTag newTag = new CompoundTag();
                 newTag.put("Shields", shieldItems);
@@ -84,8 +95,9 @@ public interface Shieldable extends Ability {
         };
 
         for (int i = 0; i < shieldItems.size(); ++i) {
-            CompoundTag shieldItem = shieldItems.getCompound(i).orElseThrow();
-            ItemStack itemStack = ItemStack.parse(self().registryAccess(), shieldItem).orElse(ItemStack.EMPTY);
+            CompoundTag shieldItem = shieldItems.getCompound(i).orElse(null);
+            if (shieldItem == null) continue;
+            ItemStack itemStack = ItemStack.CODEC.parse(ops, shieldItem).result().orElse(ItemStack.EMPTY);
             if (!itemStack.isEmpty()) shields.add(itemStack);
         }
         return shields;
