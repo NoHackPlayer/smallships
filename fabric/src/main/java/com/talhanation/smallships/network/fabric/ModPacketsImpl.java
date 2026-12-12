@@ -22,12 +22,12 @@ public class ModPacketsImpl {
     public static void registerPacket(CustomPacketPayload.Type<ModPacket> type, StreamCodec<RegistryFriendlyByteBuf, ModPacket> codec, ModPacket.Side side) {
         switch (side) {
             case ModPacket.Side.CLIENTBOUND -> {
-                PayloadTypeRegistry.playS2C().register(type, codec);
+                PayloadTypeRegistry.clientboundPlay().register(type, codec);
 
                 clientReceivers.add(type);
             }
             case ModPacket.Side.SERVERBOUND -> {
-                PayloadTypeRegistry.playC2S().register(type, codec);
+                PayloadTypeRegistry.serverboundPlay().register(type, codec);
 
                 serverReceivers.add(type);
             }

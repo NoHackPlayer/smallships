@@ -1,7 +1,7 @@
 package com.talhanation.smallships.world.inventory.fabric;
 
 import com.talhanation.smallships.world.inventory.ModMenuTypes;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -25,6 +25,6 @@ public class ModMenuTypesImpl {
 
     static {
         entries.put("ship_container", register("ship_container",
-                new ExtendedScreenHandlerType<>((syncId, inventory, data) -> ModMenuTypes.extendedShipContainerMenuTypeSupplier(syncId, inventory, data.ship()), ContainerUtilityImpl.ContainerMenuData.PACKET_CODEC)));
+                new ExtendedMenuType<>((syncId, inventory, data) -> ModMenuTypes.extendedShipContainerMenuTypeSupplier(syncId, inventory, data.ship()), ContainerUtilityImpl.ContainerMenuData.PACKET_CODEC)));
     }
 }

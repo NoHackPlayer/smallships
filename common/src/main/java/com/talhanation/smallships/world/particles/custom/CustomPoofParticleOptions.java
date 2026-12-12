@@ -9,9 +9,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
-public record CustomPoofParticleOptions(Vector3f color) implements ParticleOptions {
+public record CustomPoofParticleOptions(Vector3fc color) implements ParticleOptions {
     public static final StreamCodec<RegistryFriendlyByteBuf, CustomPoofParticleOptions> STREAM_CODEC;
     public static final MapCodec<CustomPoofParticleOptions> MAP_CODEC;
 

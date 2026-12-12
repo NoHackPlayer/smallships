@@ -4,14 +4,14 @@ import com.talhanation.smallships.SmallShipsMod;
 import com.talhanation.smallships.config.SmallShipsConfig;
 import com.talhanation.smallships.world.entity.ship.*;
 import com.talhanation.smallships.world.item.*;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
 
 import java.util.ArrayList;
@@ -33,13 +33,13 @@ public class ModItemsImpl {
             //CUSTOM CREATIVE MENU TAB
             ResourceKey<CreativeModeTab> creativeModeTab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "creative_mode_tab"));
 
-            CreativeModeTab customCreativeModeTab = FabricItemGroup.builder()
-                    .title(Component.translatable(creativeModeTab.location().toString().replace(":", ".")))
+            CreativeModeTab customCreativeModeTab = FabricCreativeModeTab.builder()
+                    .title(Component.translatable(creativeModeTab.identifier().toString().replace(":", ".")))
                     .icon(() -> new ItemStack(ModItems.CANNON))
                     .displayItems((itemDisplayParameters, output) -> itemDisplayParameters.holders()
                             .lookup(Registries.ITEM)
                             .ifPresent(registryLookup -> registryLookup.listElementIds()
-                                    .filter(itemResourceKey -> SmallShipsMod.MOD_ID.equals(itemResourceKey.location().getNamespace()))
+                                    .filter(itemResourceKey -> SmallShipsMod.MOD_ID.equals(itemResourceKey.identifier().getNamespace()))
                                     .forEach(itemResourceKey -> output.accept(BuiltInRegistries.ITEM.getOrThrow(itemResourceKey).value()))
                             ))
                     .build();
@@ -47,15 +47,15 @@ public class ModItemsImpl {
             Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, creativeModeTab, customCreativeModeTab);
         } else {
             //VANILLA CREATIVE MENU TAB
-            ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COLORED_BLOCKS).register(entries -> {
-                entries.addBefore(Items.WHITE_BANNER, ModItems.SAIL);
+            CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COLORED_BLOCKS).register(entries -> {
+                entries.insertBefore(Items.WHITE_BANNER, ModItems.SAIL);
             });
 
-            ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
-                entries.addAfter(Items.CROSSBOW, ModItems.CANNON, ModItems.CANNON_BALL);
+            CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
+                entries.insertAfter(Items.CROSSBOW, ModItems.CANNON, ModItems.CANNON_BALL);
             });
 
-            ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
+            CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
                 List<Item> shipItems = new ArrayList<>();
                 for (Ship.Type type : Ship.Type.values()) {
                     shipItems.add(ModItems.COG_ITEMS.get(type));
@@ -63,7 +63,7 @@ public class ModItemsImpl {
                     shipItems.add(ModItems.GALLEY_ITEMS.get(type));
                     shipItems.add(ModItems.DRAKKAR_ITEMS.get(type));
                 }
-                entries.addBefore(Items.RAIL, shipItems.toArray(Item[]::new));
+                entries.insertBefore(Items.RAIL, shipItems.toArray(Item[]::new));
             });
         }
 
@@ -83,6 +83,7 @@ public class ModItemsImpl {
 
     private static void register(String id, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> rk = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id));
-        entries.put(id, Items.registerItem(rk, factory, properties));
+        Item item = factory.apply(properties.setId(rk));
+        entries.put(id, Registry.register(BuiltInRegistries.ITEM, rk, item));
     }
 }

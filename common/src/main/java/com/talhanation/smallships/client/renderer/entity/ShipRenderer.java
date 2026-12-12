@@ -2,7 +2,6 @@ package com.talhanation.smallships.client.renderer.entity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Axis;
 import com.talhanation.smallships.SmallShipsMod;
@@ -13,46 +12,41 @@ import com.talhanation.smallships.client.renderer.entity.state.ShipRenderState;
 import com.talhanation.smallships.world.entity.projectile.ShipCannon;
 import com.talhanation.smallships.world.entity.ship.*;
 import com.talhanation.smallships.world.entity.ship.abilities.*;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ShieldModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BannerRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Stream;
 
-public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, ShipRenderState> {
+public abstract class ShipRenderer<T extends Ship> extends EntityRenderer<T, ShipRenderState> {
+    private static final Identifier BANNER_BASE_TEX = Identifier.withDefaultNamespace("textures/entity/banner_base.png");
+    private static final Identifier SHIELD_BASE_TEX = Identifier.withDefaultNamespace("textures/entity/shield_base_nopattern.png");
+
     protected final Map<Ship.Type, Pair<Identifier, ShipModel<T>>> boatResources;
+    private final ModelPart bannerModel;
+    private final ModelPart shieldModelRoot;
 
     public ShipRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.8F;
-        if (bannerModel == null) {
-            bannerModel = context.bakeLayer(ModelLayers.STANDING_BANNER_FLAG);
-        }
+        this.bannerModel = context.bakeLayer(ModelLayers.STANDING_BANNER_FLAG);
+        this.shieldModelRoot = context.bakeLayer(ModelLayers.SHIELD);
 
         this.boatResources = Stream.of(Ship.Type.values()).collect(ImmutableMap.toImmutableMap(
                 (type) -> type,
@@ -113,17 +107,18 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
         return Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "textures/entity/ship/" + ShipRenderer.getNameFromType(type) + ".png");
     }
 
-//    Prevent ships from being culled too early by the frustum culler
+    // Prevent ships from being culled too early by the frustum culler
     @Override
-    public boolean shouldRender(T entity, Frustum frustum, double d, double e, double f) {
+    public boolean shouldRender(T entity, Frustum frustum, double d, double e, double f, float partialTicks) {
         entity.setBoundingBox(entity.getBoundingBox().inflate(4D, 8D, 4D));
-        var b = super.shouldRender(entity, frustum, d, e, f);
+        var b = super.shouldRender(entity, frustum, d, e, f, partialTicks);
         entity.setBoundingBox(entity.getBoundingBox().inflate(-4D, -8D, -4D));
         return b;
     }
 
     @Override
-    public void render(ShipRenderState state, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
+    public void submit(ShipRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
+        int packedLight = state.lightCoords;
         Attributes shipAttributes = state.shipAttributes;
         float h = state.hurtTime / ((shipAttributes.maxHealth * state.boundingBoxWidth) / 40.0F);
         float j = state.damage;
@@ -141,12 +136,12 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
 
         float k = state.bubbleAngle;
         if (!Mth.equal(k, 0.0F)) {
-            poseStack.mulPose(new Quaternionf().rotateX(k * Mth.DEG_TO_RAD).rotateZ(k * Mth.DEG_TO_RAD));
+            poseStack.rotate(new Quaternionf().rotateX(k * Mth.DEG_TO_RAD).rotateZ(k * Mth.DEG_TO_RAD));
         }
 
         float l = state.waveAngle;
         if (!state.sunken && !Mth.equal(l, 0.0F)) {
-            poseStack.mulPose(getWaveAngleRotation().rotationDegrees(l));
+            poseStack.rotate(getWaveAngleRotation().rotationDegrees(l));
         }
 
         Pair<Identifier, ShipModel<T>> pair = this.boatResources.get(state.variant);
@@ -157,32 +152,31 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
         shipModel.setupAnim(state);
 
         if (state.cannonable != null) {
-            renderCannon(state, poseStack, multiBufferSource, packedLight);
+            renderCannon(state, poseStack, collector, packedLight);
         }
         if (state.bannerable != null) {
-            renderBanner(state, poseStack, multiBufferSource, packedLight);
+            renderBanner(state, poseStack, collector, packedLight);
         }
         if (state.isPaddleShip) {
-            renderPaddle(state, poseStack, multiBufferSource, packedLight);
+            renderPaddle(state, poseStack, collector, packedLight);
         }
         if (state.sailable != null) {
-            renderSail(state, poseStack, multiBufferSource, packedLight);
+            renderSail(state, poseStack, collector, packedLight);
         }
         if (state.shieldable != null) {
-            renderShields(state, poseStack, multiBufferSource, packedLight);
+            renderShields(state, poseStack, collector, packedLight);
         }
 
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(shipModel.renderType(resourceLocation));
-        shipModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        collector.submitModelPart(shipModel.root(), poseStack, shipModel.renderType(resourceLocation), packedLight, OverlayTexture.NO_OVERLAY, null);
         poseStack.popPose();
 
-        super.render(state, poseStack, multiBufferSource, packedLight);
+        super.submit(state, poseStack, collector, cameraState);
     }
 
     private static final ModelPart cannonModel = CannonModel.createBodyLayer().bakeRoot();
 
     @SuppressWarnings({"unused"})
-    private void renderCannon(ShipRenderState state, PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
+    private void renderCannon(ShipRenderState state, PoseStack poseStack, @NotNull SubmitNodeCollector collector, int packedLight) {
         for (byte i = 0; i < state.cannonable.getCannonCount(); i++) {
             ShipCannon cannon = new ShipCannon(state.cannonable.self(), state.cannonable.getCannonPosition(i));
 
@@ -192,34 +186,22 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
 
             poseStack.scale(0.6F, 0.6F, 0.6F);
 
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(state.cannonable.getTextureLocation()));
-            cannonModel.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+            collector.submitModelPart(cannonModel, poseStack, RenderTypes.entitySolid(state.cannonable.getTextureLocation()), packedLight, OverlayTexture.NO_OVERLAY, null);
 
             poseStack.popPose();
         }
     }
 
-    /*********************************************************
-     * Offset for Cannon Render:
-     * - Positive values will turn the cannon clockwise
-     * - Negative values will turn the cannon counter-clockwise
-     *********************************************************/
     protected float getCannonAngleOffset() {
         return 0;
     }
 
-    /*********************************************************
-     * Offset for Cannon Render:
-     * - Positive values will decrease the height
-     * - Negative values will increase the height
-     *********************************************************/
-    protected float getCannonHeightOffset(){
+    protected float getCannonHeightOffset() {
         return 0;
     }
 
-    private static ModelPart bannerModel;
     @SuppressWarnings("unused")
-    private void renderBanner(ShipRenderState state, PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
+    private void renderBanner(ShipRenderState state, PoseStack poseStack, @NotNull SubmitNodeCollector collector, int packedLight) {
         ItemStack bannerItemStack = state.bannerable.self().getData(Ship.BANNER);
         if (bannerItemStack.getItem() instanceof BannerItem bannerItem) {
             poseStack.pushPose();
@@ -236,17 +218,13 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
                 poseStack.rotate(Axis.XP.rotationDegrees(bannerWaveAngle));
             }
 
-            BannerPatternLayers bannerPatternLayers = bannerItemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-            DyeColor dyeColor = bannerItem.getColor();
-            BannerRenderer.renderPatterns(poseStack, multiBufferSource, packedLight, OverlayTexture.NO_OVERLAY, bannerModel, ModelBakery.BANNER_BASE, true, dyeColor, bannerPatternLayers);
+            collector.submitModelPart(bannerModel, poseStack, RenderTypes.entitySolid(BANNER_BASE_TEX), packedLight, OverlayTexture.NO_OVERLAY, null);
             poseStack.popPose();
         }
     }
 
-    private static final ShieldModel shieldModel = new ShieldModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.SHIELD));
-
     @SuppressWarnings("unused")
-    private void renderShields(ShipRenderState state, PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
+    private void renderShields(ShipRenderState state, PoseStack poseStack, @NotNull SubmitNodeCollector collector, int packedLight) {
         for (byte i = 0; i < state.shieldable.getShields().size(); i++) {
             ItemStack shieldItemStack = state.shieldable.getShields().get(i);
             if (shieldItemStack.is(Items.SHIELD)) {
@@ -257,33 +235,19 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
                 if (pos.isRightSided) poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
                 poseStack.rotate(Axis.XP.rotationDegrees(20.0F));
                 poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
-                //Taken from BlockEntityWithoutLevelRenderer
-                BannerPatternLayers bannerPatternLayers = shieldItemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-                DyeColor dyeColor = shieldItemStack.get(DataComponents.BASE_COLOR);
-                boolean flag = !bannerPatternLayers.layers().isEmpty() || dyeColor != null;
-                Material material = flag ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
 
-                VertexConsumer vertexConsumer = material.sprite().wrap(ItemRenderer.getFoilBuffer(multiBufferSource, shieldModel.renderType(material.atlasLocation()), true, shieldItemStack.hasFoil()));
-
-                if (flag) {
-                    BannerRenderer.renderPatterns(poseStack, multiBufferSource, packedLight, OverlayTexture.NO_OVERLAY, shieldModel.plate(), material, false, Objects.requireNonNullElse(dyeColor, DyeColor.WHITE), bannerPatternLayers, shieldItemStack.hasFoil(), true);
-                } else {
-                    shieldModel.plate().render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-                }
-                shieldModel.handle().render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                collector.submitModelPart(shieldModelRoot, poseStack, RenderTypes.entitySolid(SHIELD_BASE_TEX), packedLight, OverlayTexture.NO_OVERLAY, null);
                 poseStack.popPose();
             }
         }
     }
 
-
-    public Axis getWaveAngleRotation(){
+    public Axis getWaveAngleRotation() {
         return Axis.ZN;
     }
 
     @SuppressWarnings({"unused", "EmptyMethod"})
-    private void renderPaddle(ShipRenderState state, PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
-
+    private void renderPaddle(ShipRenderState state, PoseStack poseStack, @NotNull SubmitNodeCollector collector, int packedLight) {
     }
 
     private static final Map<Class<? extends Ship>, SailModel> sailModels = new HashMap<>();
@@ -295,11 +259,11 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
     }
 
     @SuppressWarnings({"unused"})
-    private void renderSail(ShipRenderState state, PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
+    private void renderSail(ShipRenderState state, PoseStack poseStack, @NotNull SubmitNodeCollector collector, int packedLight) {
         SailModel sailModel = sailModels.get(state.sailable.self().getClass());
         sailModel.setupAnim(state);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(sailModel.renderType(SailModel.getSailColor(state.sailable.self().getData(Ship.SAIL_COLOR)).location));
-        sailModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        Identifier sailTex = SailModel.getSailColor(state.sailable.self().getData(Ship.SAIL_COLOR)).location;
+        collector.submitModelPart(sailModel.root(), poseStack, sailModel.renderType(sailTex), packedLight, OverlayTexture.NO_OVERLAY, null);
     }
 
     public static String getNameFromType(Ship.Type type) {

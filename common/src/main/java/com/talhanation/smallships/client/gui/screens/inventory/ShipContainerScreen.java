@@ -10,15 +10,15 @@ import com.talhanation.smallships.world.inventory.ShipContainerMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMenu> {
-    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/gui/ship_inventory.png" );
-    public static final int FONT_COLOR = 4210752;
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "textures/gui/ship_inventory.png");
+    public static final int FONT_COLOR = 0xFF404040;
     private final int rowCount;
     private final int pageCount;
     private final int pageIndex;
@@ -40,18 +40,17 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        this.extractTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphicsExtractor guiGraphics, float f, int i, int j) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int k = offset + (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderType::guiTextured, RESOURCE_LOCATION, k, l, 0F, 0F, this.imageWidth, this.rowCount * 18 + 17, 256, 256);
-        guiGraphics.blit(RenderType::guiTextured, RESOURCE_LOCATION, k, l + this.rowCount * 18 + 17, 0F, 126F, this.imageWidth, 96, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RESOURCE_LOCATION, k, l, 0F, 0F, this.imageWidth, this.rowCount * 18 + 17, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RESOURCE_LOCATION, k, l + this.rowCount * 18 + 17, 0F, 126F, this.imageWidth, 96, 256, 256);
     }
 
     @Override
@@ -81,25 +80,25 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
                 .build());
         forward.active = this.pageCount > 1 && this.pageIndex + 1 < this.pageCount;
     }
+
     @Override
-    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int i, int j) {
-        super.renderLabels(guiGraphics, i, j);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int i, int j) {
+        super.extractLabels(guiGraphics, i, j);
         String name = this.containerShip.getDisplayName().getString();
 
         String smallShipTypeRaw = this.containerShip.getType().getDescription().getString();
-        String smallShipType = smallShipTypeRaw.substring(0,1).toUpperCase() + smallShipTypeRaw.substring(1);
+        String smallShipType = smallShipTypeRaw.substring(0, 1).toUpperCase() + smallShipTypeRaw.substring(1);
 
         int currentPassengers = this.containerShip.getPassengers().size();
         int maxPassengers = this.containerShip.getMaxPassengers();
 
         int maxAttachment = 0;
         int currentAttachment = 0;
-        if(this.containerShip instanceof Cannonable cannonable){
-            maxAttachment =  cannonable.getMaxCannonPerSide() * 2;
+        if (this.containerShip instanceof Cannonable cannonable) {
+            maxAttachment = cannonable.getMaxCannonPerSide() * 2;
             currentAttachment = cannonable.getCannonCount();
-        }
-        else if (this.containerShip instanceof Shieldable shieldable){
-            maxAttachment =  shieldable.getMaxShieldsPerSide() * 2;
+        } else if (this.containerShip instanceof Shieldable shieldable) {
+            maxAttachment = shieldable.getMaxShieldsPerSide() * 2;
             currentAttachment = shieldable.getShields().size();
         }
 
@@ -108,7 +107,7 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
         String unit;
         int maxSpeed;
         int currentSpeed;
-        switch (SmallShipsConfig.Client.shipModSpeedUnit.get()){
+        switch (SmallShipsConfig.Client.shipModSpeedUnit.get()) {
             default -> {
                 unit = "km/h";
                 maxSpeed = (Mth.ceil(Kalkuel.getKilometerPerHour(this.containerShip.maxSpeed)));
@@ -135,29 +134,29 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
         int leftPos2 = 323;
         int topPos = 38;
         int gap = 14;
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().scale(0.7F, 0.7F, 1F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().scale(0.7F, 0.7F);
         String attachment = this.containerShip instanceof Shieldable ? "Shields:" : "Cannons:";
 
-        guiGraphics.drawString(font, "Name:", leftPos, topPos + gap * 0, FONT_COLOR, false);
-        guiGraphics.drawString(font, "Type:", leftPos, topPos + gap * 1, FONT_COLOR, false);
-        guiGraphics.drawString(font, "Crew:", leftPos, topPos + gap * 2, FONT_COLOR, false);
-        guiGraphics.drawString(font, "Speed " + unit + ":", leftPos, topPos + gap * 3, FONT_COLOR, false);
-        guiGraphics.drawString(font, "Damage:", leftPos, topPos + gap * 4, FONT_COLOR, false);
-        guiGraphics.drawString(font, attachment, leftPos, topPos + gap * 5, FONT_COLOR, false);
+        guiGraphics.text(font, "Name:", leftPos, topPos + gap * 0, FONT_COLOR, false);
+        guiGraphics.text(font, "Type:", leftPos, topPos + gap * 1, FONT_COLOR, false);
+        guiGraphics.text(font, "Crew:", leftPos, topPos + gap * 2, FONT_COLOR, false);
+        guiGraphics.text(font, "Speed " + unit + ":", leftPos, topPos + gap * 3, FONT_COLOR, false);
+        guiGraphics.text(font, "Damage:", leftPos, topPos + gap * 4, FONT_COLOR, false);
+        guiGraphics.text(font, attachment, leftPos, topPos + gap * 5, FONT_COLOR, false);
 
-        guiGraphics.drawString(font, name, leftPos2, topPos + gap * 0, FONT_COLOR, false);
-        guiGraphics.drawString(font, smallShipType, leftPos2, topPos + gap * 1, FONT_COLOR, false);
-        guiGraphics.drawString(font, currentPassengers + "/" + maxPassengers, leftPos2, topPos + gap * 2, FONT_COLOR, false);
-        guiGraphics.drawString(font, currentSpeed + "/" + maxSpeed, leftPos2, topPos + gap * 3, FONT_COLOR, false);
-        guiGraphics.drawString(font, dmg + "%", leftPos2, topPos + gap * 4, FONT_COLOR, false);
-        guiGraphics.drawString(font, currentAttachment + "/" + maxAttachment, leftPos2, topPos + gap * 5, FONT_COLOR, false);
+        guiGraphics.text(font, name, leftPos2, topPos + gap * 0, FONT_COLOR, false);
+        guiGraphics.text(font, smallShipType, leftPos2, topPos + gap * 1, FONT_COLOR, false);
+        guiGraphics.text(font, currentPassengers + "/" + maxPassengers, leftPos2, topPos + gap * 2, FONT_COLOR, false);
+        guiGraphics.text(font, currentSpeed + "/" + maxSpeed, leftPos2, topPos + gap * 3, FONT_COLOR, false);
+        guiGraphics.text(font, dmg + "%", leftPos2, topPos + gap * 4, FONT_COLOR, false);
+        guiGraphics.text(font, currentAttachment + "/" + maxAttachment, leftPos2, topPos + gap * 5, FONT_COLOR, false);
 
         // render page number
         int xOffset = origLeftPos + (int) (133 - (float) (Mth.floor(Math.log10(this.pageCount))) * 6);
         int yOffset = origTopPos + this.rowCount * 18;
-        if (this.pageCount > 1) guiGraphics.drawString(font, (this.pageIndex + 1) + "/"  + this.pageCount, xOffset, yOffset, FONT_COLOR, false);
+        if (this.pageCount > 1) guiGraphics.text(font, (this.pageIndex + 1) + "/" + this.pageCount, xOffset, yOffset, FONT_COLOR, false);
 
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
     }
 }

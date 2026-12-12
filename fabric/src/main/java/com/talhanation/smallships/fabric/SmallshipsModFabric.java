@@ -10,13 +10,17 @@ import com.talhanation.smallships.world.inventory.ModMenuTypes;
 import com.talhanation.smallships.world.item.ModItems;
 import com.talhanation.smallships.world.particles.ModParticleTypes;
 import com.talhanation.smallships.world.sound.ModSoundTypes;
+import com.talhanation.smallships.world.entity.ship.Ship;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry;
+import net.minecraft.resources.Identifier;
 
 public class SmallshipsModFabric implements ModInitializer {
     @SuppressWarnings("InstantiationOfUtilityClass")
     @Override
     public void onInitialize() {
+        FabricEntityDataRegistry.register(Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "compound_tag"), Ship.COMPOUND_TAG_SERIALIZER);
         new SmallShipsConfigImpl();
         new SmallShipsMod();
         new ModEntityTypes();

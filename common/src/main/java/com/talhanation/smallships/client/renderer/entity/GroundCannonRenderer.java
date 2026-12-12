@@ -1,22 +1,24 @@
 package com.talhanation.smallships.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.talhanation.smallships.SmallShipsMod;
 import com.talhanation.smallships.client.model.CannonModel;
 import com.talhanation.smallships.client.renderer.entity.state.GroundCannonRenderState;
 import com.talhanation.smallships.world.entity.cannon.Cannon;
 import com.talhanation.smallships.world.entity.cannon.GroundCannonEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, GroundCannonRenderState> {
+    private final CannonModel model = new CannonModel();
+
     public GroundCannonRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
@@ -40,7 +42,7 @@ public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, Gro
     }
 
     @Override
-    public void render(GroundCannonRenderState state, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
+    public void submit(GroundCannonRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
         poseStack.pushPose();
         poseStack.scale(-1.3F, -1.3F, 1.3F);
 
@@ -49,14 +51,13 @@ public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, Gro
         float lerpYaw = -(cannon.getPrevYaw() + (cannon.getYaw() - cannon.getPrevYaw()) * state.partialTicks);
         poseStack.rotate(Axis.YP.rotationDegrees(lerpYaw));
 
-        renderCannonModel(state, poseStack, multiBufferSource, packedLight);
+        renderCannonModel(state, poseStack, collector, state.lightCoords);
 
         poseStack.popPose();
-        super.render(state, poseStack, multiBufferSource, packedLight);
+        super.submit(state, poseStack, collector, cameraState);
     }
 
-    private final CannonModel model = new CannonModel();
-    public void renderCannonModel(GroundCannonRenderState state, @NotNull PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
+    public void renderCannonModel(GroundCannonRenderState state, @NotNull PoseStack poseStack, @NotNull SubmitNodeCollector collector, int packedLight) {
         poseStack.pushPose();
         /* facing positive Z */
         poseStack.rotate(Axis.YN.rotationDegrees(180));
@@ -68,8 +69,7 @@ public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, Gro
         float pitch = state.cannon.getPrevPitch() + state.partialTicks * (state.cannon.getPitch() - state.cannon.getPrevPitch());
         model.setLaufPitch(pitch);
 
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(state.textureLocation));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        collector.submitModelPart(model.root(), poseStack, RenderTypes.entitySolid(state.textureLocation), packedLight, OverlayTexture.NO_OVERLAY, null);
 
         poseStack.popPose();
     }

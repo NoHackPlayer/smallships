@@ -118,7 +118,7 @@ public abstract class ContainerShip extends Ship implements HasCustomInventorySc
 
     @Override
     public void remove(@NotNull RemovalReason removalReason) {
-        if (!this.getCommandSenderWorld().isClientSide() && removalReason.shouldDestroy()) {
+        if (!this.level().isClientSide() && removalReason.shouldDestroy()) {
             Containers.dropContents(this.level(), this, this);
         }
 

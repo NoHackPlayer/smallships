@@ -30,17 +30,21 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.StringUtils;
@@ -53,8 +57,9 @@ import java.util.Objects;
 import java.util.function.IntFunction;
 
 public abstract class Ship extends AbstractBoat {
+    public static final EntityDataSerializer<CompoundTag> COMPOUND_TAG_SERIALIZER = EntityDataSerializer.forValueType(ByteBufCodecs.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
-    public static final EntityDataAccessor<CompoundTag> ATTRIBUTES = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.COMPOUND_TAG);
+    public static final EntityDataAccessor<CompoundTag> ATTRIBUTES = SynchedEntityData.defineId(Ship.class, COMPOUND_TAG_SERIALIZER);
     public static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ROT_SPEED = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Byte> SAIL_STATE = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BYTE);
@@ -67,7 +72,7 @@ public abstract class Ship extends AbstractBoat {
     private static final EntityDataAccessor<Boolean> LEFT = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RIGHT = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SUNKEN = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.BOOLEAN);
-    public static final EntityDataAccessor<CompoundTag> SHIELD_DATA = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.COMPOUND_TAG);
+    public static final EntityDataAccessor<CompoundTag> SHIELD_DATA = SynchedEntityData.defineId(Ship.class, COMPOUND_TAG_SERIALIZER);
 
     private boolean isLocked = false;
     private int sunkenTime = 0;
@@ -147,11 +152,12 @@ public abstract class Ship extends AbstractBoat {
     }
 
     @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
 
+        CompoundTag tag = input.read("SmallShipsData", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         if (tag.contains("Type")) {
-            this.setVariant(Ship.Type.byName(tag.getString("Type").orElseThrow()));
+            this.setVariant(Ship.Type.byName(tag.getString("Type").orElse("oak")));
         }
 
         Attributes attributes = new Attributes();
@@ -163,14 +169,15 @@ public abstract class Ship extends AbstractBoat {
         if (this instanceof Cannonable cannonShip) cannonShip.readCannonShipSaveData(tag);
         if (this instanceof Shieldable shieldShip) shieldShip.readShieldShipSaveData(tag);
 
-        this.setSunken(tag.getBoolean("Sunken").orElseThrow());
-        this.isLocked = (tag.getBoolean("locked").orElseThrow());
+        this.setSunken(tag.getBoolean("Sunken").orElse(false));
+        this.isLocked = tag.getBoolean("locked").orElse(false);
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
 
+        CompoundTag tag = new CompoundTag();
         tag.putString("Type", this.getVariant().getSerializedName());
 
         Attributes attributes = new Attributes();
@@ -184,6 +191,7 @@ public abstract class Ship extends AbstractBoat {
 
         tag.putBoolean("Sunken", isSunken());
         tag.putBoolean("locked", this.isLocked);
+        output.store("SmallShipsData", CompoundTag.CODEC, tag);
     }
 
     @Override
@@ -248,7 +256,7 @@ public abstract class Ship extends AbstractBoat {
     }
 
     public void onAboveBubbleCol(boolean bl) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.isAboveBubbleColumn = true;
             this.bubbleColumnDirectionIsDown = bl;
             if (this.getBubbleTime() == 0) {
@@ -440,7 +448,7 @@ public abstract class Ship extends AbstractBoat {
         if (shipBiomeType == BiomeModifierType.NONE) return 0.0F;
 
         BlockPos pos = new BlockPos((int)this.getX(), (int)this.getY(), (int)this.getZ());
-        int tmp = this.getCommandSenderWorld().getBiome(pos).value().getWaterColor();
+        int tmp = this.level().getBiome(pos).value().getWaterColor();
         float modifier = SmallShipsConfig.Common.shipGeneralBiomeModifier.get().floatValue();
 
         boolean coldBiomes = tmp < 4100000;
@@ -464,7 +472,7 @@ public abstract class Ship extends AbstractBoat {
 
     }
     @Override
-    public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand interactionHand) {
+    public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand interactionHand, @NotNull Vec3 location) {
         if(!this.isLocked()){
             if(this.interactWithNameTag(player)) return InteractionResult.SUCCESS;
             if(this.interactIronNuggets(player)) return InteractionResult.SUCCESS;
@@ -472,13 +480,13 @@ public abstract class Ship extends AbstractBoat {
             if (this instanceof Sailable sailShip && sailShip.interactSail(player, interactionHand)) return InteractionResult.SUCCESS;
             if (this instanceof Bannerable bannerShip && bannerShip.interactBanner(player, interactionHand)) return InteractionResult.SUCCESS;
             if (this instanceof Shieldable shieldShip && shieldShip.interactShield(player, interactionHand)) return InteractionResult.SUCCESS;
-            return super.interact(player, interactionHand);
+            return super.interact(player, interactionHand, location);
         }
         else return InteractionResult.PASS;
     }
 
     private boolean interactWithNameTag(@NotNull Player player){
-        if (player.getMainHandItem().is(Items.NAME_TAG) && player.getMainHandItem().has(DataComponents.CUSTOM_NAME) && !player.getCommandSenderWorld().isClientSide){
+        if (player.getMainHandItem().is(Items.NAME_TAG) && player.getMainHandItem().has(DataComponents.CUSTOM_NAME) && !player.level().isClientSide()){
             this.setCustomName(player.getMainHandItem().getHoverName());
             this.setCustomNameVisible(false);
             if(!player.isCreative()) player.getMainHandItem().shrink(1);
@@ -490,7 +498,7 @@ public abstract class Ship extends AbstractBoat {
     private boolean interactIronNuggets(@NotNull Player player){
         if (this.getDamage() > 0 && player.getMainHandItem().is(Items.IRON_NUGGET) && player.getInventory().hasAnyMatching(stack -> stack.is(ItemTags.PLANKS))){
 
-            this.repairShip((5 + this.level().random.nextInt(5)));
+            this.repairShip((5 + this.level().getRandom().nextInt(5)));
 
             if(!player.isCreative()){
                 player.getMainHandItem().shrink(1);
@@ -510,8 +518,8 @@ public abstract class Ship extends AbstractBoat {
     }
 
     public void repairShip(int repairAmount){
-        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 1, this.getZ(), SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1F, 0.9F + 0.2F * this.getCommandSenderWorld().getRandom().nextFloat());
-        this.getCommandSenderWorld().playSound(null, this.getX(), this.getY() + 2, this.getZ(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1F, 0.9F + 0.2F * this.getCommandSenderWorld().getRandom().nextFloat());
+        this.level().playSound(null, this.getX(), this.getY() + 1, this.getZ(), SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1F, 0.9F + 0.2F * this.level().getRandom().nextFloat());
+        this.level().playSound(null, this.getX(), this.getY() + 2, this.getZ(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1F, 0.9F + 0.2F * this.level().getRandom().nextFloat());
 
         float newDamage = this.getDamage() - repairAmount;
         if(newDamage < 0) newDamage = 0;
@@ -613,7 +621,7 @@ public abstract class Ship extends AbstractBoat {
     }
 
     private void updateWaterMobs() {
-        if(!this.getCommandSenderWorld().isClientSide()){
+        if(!this.level().isClientSide()){
             double radius = SmallShipsConfig.Common.waterAnimalFleeRadius.get();
             List<WaterAnimal> waterAnimals = this.level().getEntitiesOfClass(WaterAnimal.class, new AABB(getX() - radius, getY() - radius, getZ() - radius, getX() + radius, getY() + radius, getZ() + radius));
             for (WaterAnimal waterAnimal : waterAnimals) {
@@ -640,8 +648,8 @@ public abstract class Ship extends AbstractBoat {
     }
 
     @Override
-    public void hurt(DamageSource damageSource, float f) {
-        if (!this.getCommandSenderWorld().isClientSide() && !this.isRemoved()) {
+    public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource damageSource, float f) {
+        if (!this.isRemoved()) {
             this.setDamage(this.getDamage() + f * (this instanceof Shieldable shieldShip ? shieldShip.getDamageModifier() : 1));
             this.markHurt();
             this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
@@ -649,19 +657,18 @@ public abstract class Ship extends AbstractBoat {
             boolean bl = damageSource.getEntity() instanceof Player player && player.getAbilities().instabuild && player.isCrouching();
 
             if (this.getDamage() > this.getAttributes().maxHealth) {
-                if(this.isSunken() && this.sunkenTime > 200){
-                    if (!this.level().isClientSide()) {
-                        ServerLevel level = (ServerLevel) this.level();
-                        this.destroy(level, level.damageSources().drown());
-                    }
-                }
-                else
+                if (this.isSunken() && this.sunkenTime > 200) {
+                    this.destroy(level, level.damageSources().drown());
+                } else {
                     this.setSunken(true);
+                }
             }
-            if(bl){
+            if (bl) {
                 this.discard();
             }
+            return true;
         }
+        return false;
     }
 
     private void knockBack(Entity entity, double speed, AABB boundingBox) {
@@ -701,9 +708,9 @@ public abstract class Ship extends AbstractBoat {
         if(this.getControllingPassenger() != null){
             if(this.getControllingPassenger() .getTeam() != null && this.getControllingPassenger() .getTeam().isAlliedTo(entity.getTeam()) && !this.getControllingPassenger() .getTeam().isAllowFriendlyFire()) return;
 
-            if (canDoCollisionDamage() && speed > 0.1F) {
+            if (canDoCollisionDamage() && speed > 0.1F && this.level() instanceof ServerLevel sl) {
                 float damage = speed * SmallShipsConfig.Common.shipGeneralCollisionDamage.get().floatValue();
-                if(damage > 0) entity.hurt(this.getCommandSenderWorld().damageSources().mobAttack(this.getControllingPassenger()), damage);
+                if(damage > 0) entity.hurtServer(sl, sl.damageSources().mobAttack(this.getControllingPassenger()), damage);
             }
         }
     }
@@ -715,7 +722,7 @@ public abstract class Ship extends AbstractBoat {
         }
 
         if (passengers.get(0) instanceof Player player) {
-            if(this.getCommandSenderWorld().isClientSide){
+            if(this.level().isClientSide()){
                 Minecraft minecraft = Minecraft.getInstance();
                 Player instancePlayer = minecraft.player;
 
@@ -751,14 +758,14 @@ public abstract class Ship extends AbstractBoat {
             this.setRight(right);
             needsUpdate = true;
         }
-        if (this.getCommandSenderWorld().isClientSide && needsUpdate && player != null) {
+        if (this.level().isClientSide() && needsUpdate && player != null) {
             ModPackets.clientSendPacket(new ServerboundUpdateShipControlPacket(forward, backward, left, right));
         }
     }
     @Override
     public void destroy(ServerLevel level, @NotNull DamageSource damageSource) {
         super.destroy(level, damageSource);
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             if(this instanceof ContainerShip containerShip) containerShip.chestVehicleDestroyed(damageSource, level, this);
             if(this instanceof Cannonable cannonableShip) cannonableShip.cannonShipDestroyed(level, this);
         }

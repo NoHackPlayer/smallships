@@ -10,9 +10,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 
 @Environment(EnvType.CLIENT)
 public class ClientInitializer implements ClientModInitializer {
@@ -32,28 +32,28 @@ public class ClientInitializer implements ClientModInitializer {
     }
 
     private void initRendererRegisterRenderers() {
-        EntityRendererRegistry.register(ModEntityTypes.CANNON_BALL, CannonBallRenderer::new);
-        EntityRendererRegistry.register(ModEntityTypes.GROUND_CANNON, GroundCannonRenderer::new);
+        EntityRenderers.register(ModEntityTypes.CANNON_BALL, CannonBallRenderer::new);
+        EntityRenderers.register(ModEntityTypes.GROUND_CANNON, GroundCannonRenderer::new);
 
-        EntityRendererRegistry.register(ModEntityTypes.COG, CogRenderer::new);
-        EntityRendererRegistry.register(ModEntityTypes.BRIGG, BriggRenderer::new);
-        EntityRendererRegistry.register(ModEntityTypes.GALLEY, GalleyRenderer::new);
-        EntityRendererRegistry.register(ModEntityTypes.DRAKKAR, DrakkarRenderer::new);
+        EntityRenderers.register(ModEntityTypes.COG, CogRenderer::new);
+        EntityRenderers.register(ModEntityTypes.BRIGG, BriggRenderer::new);
+        EntityRenderers.register(ModEntityTypes.GALLEY, GalleyRenderer::new);
+        EntityRenderers.register(ModEntityTypes.DRAKKAR, DrakkarRenderer::new);
     }
 
     private void initRendererRegisterLayerDefinitions() {
-        EntityModelLayerRegistry.registerModelLayer(CannonBallModel.LAYER_LOCATION, CannonBallModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(CannonModel.LAYER_LOCATION, CannonModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(CannonBallModel.LAYER_LOCATION, CannonBallModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(CannonModel.LAYER_LOCATION, CannonModel::createBodyLayer);
 
-        EntityModelLayerRegistry.registerModelLayer(CogModel.LAYER_LOCATION, CogModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(BriggModel.LAYER_LOCATION, BriggModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(GalleyModel.LAYER_LOCATION, GalleyModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(DrakkarModel.LAYER_LOCATION, DrakkarModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(CogModel.LAYER_LOCATION, CogModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(BriggModel.LAYER_LOCATION, BriggModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(GalleyModel.LAYER_LOCATION, GalleyModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(DrakkarModel.LAYER_LOCATION, DrakkarModel::createBodyLayer);
     }
 
     private void initRegisterKeyMappings() {
-        KeyBindingHelper.registerKeyBinding(ModGameOptions.SAIL_KEY);
-        KeyBindingHelper.registerKeyBinding(ModGameOptions.ENTER_CANNON_BARREL_KEY);
+        KeyMappingHelper.registerKeyMapping(ModGameOptions.SAIL_KEY);
+        KeyMappingHelper.registerKeyMapping(ModGameOptions.ENTER_CANNON_BARREL_KEY);
     }
 
     private void initRegisterTickEvents() {

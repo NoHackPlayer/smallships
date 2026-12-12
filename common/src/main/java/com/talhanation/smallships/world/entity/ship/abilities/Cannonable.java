@@ -14,7 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -96,7 +96,7 @@ public interface Cannonable extends Ability {
                     this.updateCannonCount();
                 }
                 return true;
-            } else if (item.getItem() instanceof AxeItem && cannonCount > 0) {
+            } else if (item.is(ItemTags.AXES) && cannonCount > 0) {
                 this.setCannonCount((byte) (cannonCount - 1));
 
                 self().spawnAtLocation(serverLevel, ModItems.CANNON);
