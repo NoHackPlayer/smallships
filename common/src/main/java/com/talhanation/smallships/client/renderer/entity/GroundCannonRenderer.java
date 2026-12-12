@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, GroundCannonRenderState> {
@@ -35,8 +35,8 @@ public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, Gro
         state.partialTicks = f;
     }
 
-    public @NotNull ResourceLocation getTextureLocation(GroundCannonEntity entity) {
-        return ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "textures/entity/cannon/ship_cannon.png");
+    public @NotNull Identifier getTextureLocation(GroundCannonEntity entity) {
+        return Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "textures/entity/cannon/ship_cannon.png");
     }
 
     @Override
@@ -47,7 +47,7 @@ public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, Gro
         /* use the cannon to render as it stores orientation and uses that to shoot */
         Cannon cannon = state.cannon;
         float lerpYaw = -(cannon.getPrevYaw() + (cannon.getYaw() - cannon.getPrevYaw()) * state.partialTicks);
-        poseStack.mulPose(Axis.YP.rotationDegrees(lerpYaw));
+        poseStack.rotate(Axis.YP.rotationDegrees(lerpYaw));
 
         renderCannonModel(state, poseStack, multiBufferSource, packedLight);
 
@@ -59,7 +59,7 @@ public class GroundCannonRenderer extends EntityRenderer<GroundCannonEntity, Gro
     public void renderCannonModel(GroundCannonRenderState state, @NotNull PoseStack poseStack, @NotNull MultiBufferSource multiBufferSource, int packedLight) {
         poseStack.pushPose();
         /* facing positive Z */
-        poseStack.mulPose(Axis.YN.rotationDegrees(180));
+        poseStack.rotate(Axis.YN.rotationDegrees(180));
         poseStack.scale(0.6F, 0.6F, 0.6F);
 
         /* I have no idea why the model is offset, maybe the model itself is incorrect */

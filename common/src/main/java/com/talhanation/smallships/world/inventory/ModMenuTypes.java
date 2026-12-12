@@ -1,7 +1,6 @@
 package com.talhanation.smallships.world.inventory;
 
 import com.talhanation.smallships.world.entity.ship.ContainerShip;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,9 +13,8 @@ import java.util.UUID;
 public class ModMenuTypes {
     public static final MenuType<ShipContainerMenu> SHIP_CONTAINER = getMenuType("ship_container");
 
-    @ExpectPlatform
     public static <T extends AbstractContainerMenu> MenuType<T> getMenuType(String id) {
-        throw new AssertionError();
+        return com.talhanation.smallships.world.inventory.fabric.ModMenuTypesImpl.getMenuType(id);
     }
 
     public static @Nullable ShipContainerMenu extendedShipContainerMenuTypeSupplier(int syncId, Inventory inventory, UUID shipUUID) {

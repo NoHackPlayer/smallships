@@ -29,6 +29,7 @@
       "com.talhanation.smallships.fabric.client.ClientInitializer"
     ]
   },
+  "accessWidener": "smallships.accesswidener",
   "mixins": [
     "smallships.mixins.json",
     "smallships-common.mixins.json",
@@ -36,8 +37,10 @@
     "smallships-fabric-neoforge.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "fabric": "*",
-    "minecraft": ">=1.21"
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "forgeconfigapiport": "*",
+    "minecraft": "26.3",
+    "java": ">=25"
   }
 }

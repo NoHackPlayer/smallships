@@ -1,7 +1,6 @@
 package com.talhanation.smallships.world.inventory;
 
 import com.talhanation.smallships.world.entity.ship.ContainerShip;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -10,9 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class ContainerUtility {
-    @ExpectPlatform
     public static void openShipMenu(Player player, ContainerShip containerShip) {
-        throw new AssertionError();
+        com.talhanation.smallships.world.inventory.fabric.ContainerUtilityImpl.openShipMenu(player, containerShip);
     }
 
     public static void loadAllItems(CompoundTag tag, NonNullList<ItemStack> itemStacks, HolderLookup.Provider levelRegistry) {

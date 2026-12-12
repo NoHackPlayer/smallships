@@ -11,7 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 
 import java.util.ArrayList;
@@ -31,7 +31,7 @@ public class ModItemsImpl {
     static {
         if (SmallShipsConfig.Common.smallshipsItemGroupEnable.get()) {
             //CUSTOM CREATIVE MENU TAB
-            ResourceKey<CreativeModeTab> creativeModeTab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "creative_mode_tab"));
+            ResourceKey<CreativeModeTab> creativeModeTab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "creative_mode_tab"));
 
             CreativeModeTab customCreativeModeTab = FabricItemGroup.builder()
                     .title(Component.translatable(creativeModeTab.location().toString().replace(":", ".")))
@@ -82,7 +82,7 @@ public class ModItemsImpl {
     }
 
     private static void register(String id, Function<Item.Properties, Item> factory, Item.Properties properties) {
-        ResourceKey<Item> rk = ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id));
+        ResourceKey<Item> rk = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id));
         entries.put(id, Items.registerItem(rk, factory, properties));
     }
 }

@@ -1,15 +1,15 @@
 pluginManagement {
     repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url "https://files.minecraftforge.net/maven/" }
+        maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }
+        mavenCentral()
         gradlePluginPortal()
     }
 }
 
-rootProject.name = 'smallships'
+plugins {
+    id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
+}
 
-include 'common'
-include 'fabric'
-include 'forge'
-include 'neoforge'
+rootProject.name = "smallships"
+
+include("fabric")

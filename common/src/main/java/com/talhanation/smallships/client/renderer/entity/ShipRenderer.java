@@ -29,7 +29,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
@@ -45,7 +45,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, ShipRenderState> {
-    protected final Map<Ship.Type, Pair<ResourceLocation, ShipModel<T>>> boatResources;
+    protected final Map<Ship.Type, Pair<Identifier, ShipModel<T>>> boatResources;
 
     public ShipRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -109,8 +109,8 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
 
     protected abstract ShipModel<T> createBoatModel(EntityRendererProvider.Context context, Ship.Type type);
 
-    protected ResourceLocation getTextureLocation(Ship.Type type) {
-        return ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "textures/entity/ship/" + ShipRenderer.getNameFromType(type) + ".png");
+    protected Identifier getTextureLocation(Ship.Type type) {
+        return Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "textures/entity/ship/" + ShipRenderer.getNameFromType(type) + ".png");
     }
 
 //    Prevent ships from being culled too early by the frustum culler
@@ -136,7 +136,7 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
         }
 
         if (h > 0.0F) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(h) * h * j / 10.0F * (float) state.hurtDir));
+            poseStack.rotate(Axis.XP.rotationDegrees(Mth.sin(h) * h * j / 10.0F * (float) state.hurtDir));
         }
 
         float k = state.bubbleAngle;
@@ -149,11 +149,11 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
             poseStack.mulPose(getWaveAngleRotation().rotationDegrees(l));
         }
 
-        Pair<ResourceLocation, ShipModel<T>> pair = this.boatResources.get(state.variant);
-        ResourceLocation resourceLocation = pair.getFirst();
+        Pair<Identifier, ShipModel<T>> pair = this.boatResources.get(state.variant);
+        Identifier resourceLocation = pair.getFirst();
         ShipModel<T> shipModel = pair.getSecond();
         poseStack.scale(-1.3F, -1.3F, 1.3F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F + 180.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(90.0F + 180.0F));
         shipModel.setupAnim(state);
 
         if (state.cannonable != null) {
@@ -187,7 +187,7 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
             ShipCannon cannon = new ShipCannon(state.cannonable.self(), state.cannonable.getCannonPosition(i));
 
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YN.rotationDegrees(this.getCannonAngleOffset() + cannon.getAngle()));
+            poseStack.rotate(Axis.YN.rotationDegrees(this.getCannonAngleOffset() + cannon.getAngle()));
             poseStack.translate(cannon.isRightSided() ? -cannon.getOffsetX() : cannon.getOffsetX(), -cannon.getOffsetY() + getCannonHeightOffset(), -cannon.getOffsetZ());
 
             poseStack.scale(0.6F, 0.6F, 0.6F);
@@ -224,16 +224,16 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
         if (bannerItemStack.getItem() instanceof BannerItem bannerItem) {
             poseStack.pushPose();
             Bannerable.BannerPosition pos = state.bannerable.getBannerPosition();
-            poseStack.mulPose(Axis.YP.rotationDegrees(pos.yp));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(pos.zp));
+            poseStack.rotate(Axis.YP.rotationDegrees(pos.yp));
+            poseStack.rotate(Axis.ZP.rotationDegrees(pos.zp));
             poseStack.translate(pos.x + 0.01D, pos.y - 0.1D, pos.z);
             poseStack.scale(0.5F, -0.5F, 0.5F);
 
             float bannerWaveAngle = state.bannerable.getBannerWaveAngle(state.partialTicks);
 
             if (!Mth.equal(bannerWaveAngle, 0F)) {
-                poseStack.mulPose(Axis.ZP.rotationDegrees(bannerWaveAngle * 0.5F));
-                poseStack.mulPose(Axis.XP.rotationDegrees(bannerWaveAngle));
+                poseStack.rotate(Axis.ZP.rotationDegrees(bannerWaveAngle * 0.5F));
+                poseStack.rotate(Axis.XP.rotationDegrees(bannerWaveAngle));
             }
 
             BannerPatternLayers bannerPatternLayers = bannerItemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
@@ -254,9 +254,9 @@ public abstract class  ShipRenderer<T extends Ship> extends EntityRenderer<T, Sh
                 Shieldable.ShieldPosition pos = state.shieldable.getShieldPosition(i);
                 poseStack.translate(pos.x, pos.y, pos.z);
                 poseStack.scale(0.8F, -0.8F, -0.8F);
-                if (pos.isRightSided) poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-                poseStack.mulPose(Axis.XP.rotationDegrees(20.0F));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+                if (pos.isRightSided) poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
+                poseStack.rotate(Axis.XP.rotationDegrees(20.0F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
                 //Taken from BlockEntityWithoutLevelRenderer
                 BannerPatternLayers bannerPatternLayers = shieldItemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
                 DyeColor dyeColor = shieldItemStack.get(DataComponents.BASE_COLOR);

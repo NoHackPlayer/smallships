@@ -2,11 +2,10 @@ package com.talhanation.smallships.network;
 
 import com.talhanation.smallships.SmallShipsMod;
 import com.talhanation.smallships.network.packet.*;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ModPackets {
@@ -25,23 +24,20 @@ public class ModPackets {
         registerPacket((CustomPacketPayload.Type<ModPacket>)type, (StreamCodec<RegistryFriendlyByteBuf, ModPacket>)codec, side);
     }
     
-    @ExpectPlatform
     public static void registerPacket(CustomPacketPayload.Type<ModPacket> type, StreamCodec<RegistryFriendlyByteBuf, ModPacket> codec, ModPacket.Side side) {
-        throw new AssertionError();
+        com.talhanation.smallships.network.fabric.ModPacketsImpl.registerPacket(type, codec, side);
     }
 
-    @ExpectPlatform
     public static void serverSendPacket(ServerPlayer player, ModPacket packet) {
-        throw new AssertionError();
+        com.talhanation.smallships.network.fabric.ModPacketsImpl.serverSendPacket(player, packet);
     }
 
-    @ExpectPlatform
     public static void clientSendPacket(ModPacket packet) {
-        throw new AssertionError();
+        com.talhanation.smallships.network.fabric.ModPacketsImpl.clientSendPacket(packet);
     }
 
     @SuppressWarnings("SameParameterValue")
-    public static ResourceLocation id(String id) {
-        return ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id);
+    public static Identifier id(String id) {
+        return Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id);
     }
 }

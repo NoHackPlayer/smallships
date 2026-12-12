@@ -3,7 +3,7 @@ package com.talhanation.smallships.world.sound.fabric;
 import com.talhanation.smallships.SmallShipsMod;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 import java.util.HashMap;
@@ -24,7 +24,7 @@ public class ModSoundTypesImpl {
     }
 
     private static SoundEvent register (String id) {
-        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id);
+        Identifier location = Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id);
         return Registry.register(BuiltInRegistries.SOUND_EVENT, location, SoundEvent.createVariableRangeEvent(location));
     }
 }

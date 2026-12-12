@@ -7,7 +7,7 @@ import com.talhanation.smallships.world.entity.ship.ContainerShip;
 import com.talhanation.smallships.world.entity.ship.Ship;
 import com.talhanation.smallships.world.item.ModItems;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -142,8 +142,8 @@ public interface Cannonable extends Ability {
         }
     }
 
-    default ResourceLocation getTextureLocation() {
-        return ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/entity/cannon/ship_cannon.png");
+    default Identifier getTextureLocation() {
+        return Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/entity/cannon/ship_cannon.png");
     }
 
     default void setCannonCount(byte x) {

@@ -7,17 +7,17 @@ import com.talhanation.smallships.world.entity.ship.ContainerShip;
 import com.talhanation.smallships.world.entity.ship.abilities.Cannonable;
 import com.talhanation.smallships.world.entity.ship.abilities.Shieldable;
 import com.talhanation.smallships.world.inventory.ShipContainerMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMenu> {
-    private static final ResourceLocation RESOURCE_LOCATION = ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/gui/ship_inventory.png" );
+    private static final Identifier RESOURCE_LOCATION = Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/gui/ship_inventory.png" );
     public static final int FONT_COLOR = 4210752;
     private final int rowCount;
     private final int pageCount;
@@ -40,14 +40,14 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
+    protected void renderBg(GuiGraphicsExtractor guiGraphics, float f, int i, int j) {
         int k = offset + (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderType::guiTextured, RESOURCE_LOCATION, k, l, 0F, 0F, this.imageWidth, this.rowCount * 18 + 17, 256, 256);
@@ -82,7 +82,7 @@ public class ShipContainerScreen extends AbstractContainerScreen<ShipContainerMe
         forward.active = this.pageCount > 1 && this.pageIndex + 1 < this.pageCount;
     }
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
+    protected void renderLabels(GuiGraphicsExtractor guiGraphics, int i, int j) {
         super.renderLabels(guiGraphics, i, j);
         String name = this.containerShip.getDisplayName().getString();
 

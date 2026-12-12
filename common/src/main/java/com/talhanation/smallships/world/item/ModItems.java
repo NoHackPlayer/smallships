@@ -1,7 +1,6 @@
 package com.talhanation.smallships.world.item;
 
 import com.talhanation.smallships.world.entity.ship.*;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.world.item.Item;
 
 import java.util.HashMap;
@@ -30,8 +29,7 @@ public class ModItems {
         }
     }
 
-    @ExpectPlatform
     public static Item getItem(String id) {
-        throw new AssertionError();
+        return com.talhanation.smallships.world.item.fabric.ModItemsImpl.getItem(id);
     }
 }

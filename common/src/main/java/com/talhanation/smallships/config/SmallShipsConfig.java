@@ -3,7 +3,6 @@ package com.talhanation.smallships.config;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.talhanation.smallships.SmallShipsMod;
 import com.talhanation.smallships.world.entity.ship.Ship;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.IConfigSpec;
 
@@ -32,9 +31,8 @@ public class SmallShipsConfig {
         CLIENT_SPEC = clientConfigBuilder.build();
     }
 
-    @ExpectPlatform
     public static void registerConfigs(String modId, ModConfigWrapper.Type type, IConfigSpec<?> spec) {
-        throw new AssertionError();
+        com.talhanation.smallships.config.fabric.SmallShipsConfigImpl.registerConfigs(modId, type, spec);
     }
 
     public static class Common {

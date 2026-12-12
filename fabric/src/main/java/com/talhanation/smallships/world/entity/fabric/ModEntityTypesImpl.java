@@ -11,7 +11,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -28,7 +28,7 @@ public class ModEntityTypesImpl {
     }
 
     private static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> builder) {
-        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id);
+        Identifier rl = Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, id);
         return Registry.register(BuiltInRegistries.ENTITY_TYPE, rl, builder.build(ResourceKey.create(Registries.ENTITY_TYPE, rl)));
     }
 

@@ -1,6 +1,5 @@
 package com.talhanation.smallships.world.sound;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.sounds.SoundEvent;
 
 public class ModSoundTypes {
@@ -9,8 +8,7 @@ public class ModSoundTypes {
     public static final SoundEvent CANNON_SHOT = getSoundType("cannon_shot");
     public static final SoundEvent SHIP_HIT = getSoundType("ship_hit");
 
-    @ExpectPlatform
     public static SoundEvent getSoundType(String id) {
-        throw new AssertionError();
+        return com.talhanation.smallships.world.sound.fabric.ModSoundTypesImpl.getSoundType(id);
     }
 }

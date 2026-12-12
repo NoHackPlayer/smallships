@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -46,8 +46,8 @@ public class CannonBallRenderer extends EntityRenderer<CannonBallEntity, CannonB
     }
 
 
-    public @NotNull ResourceLocation getTextureLocation(@NotNull CannonBallEntity entity) {
-        return ResourceLocation.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/entity/cannon/cannon_ball.png");
+    public @NotNull Identifier getTextureLocation(@NotNull CannonBallEntity entity) {
+        return Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID,"textures/entity/cannon/cannon_ball.png");
     }
 
 }

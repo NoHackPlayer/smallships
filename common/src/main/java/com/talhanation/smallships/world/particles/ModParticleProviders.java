@@ -3,7 +3,6 @@ package com.talhanation.smallships.world.particles;
 import com.talhanation.smallships.world.particles.cannon.CannonBallShootParticles;
 import com.talhanation.smallships.world.particles.cannon.CannonPoofParticles;
 import com.talhanation.smallships.world.particles.custom.CustomPoofParticle;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ParticleOptions;
@@ -24,13 +23,11 @@ public class ModParticleProviders {
         register(type, providerConstructor.get());
     }
 
-    @ExpectPlatform
     public static <T extends ParticleOptions> void register(ParticleType<T> type, ParticleProvider<T> provider) {
-        throw new AssertionError();
+        com.talhanation.smallships.world.particles.fabric.ModParticleProvidersImpl.register(type, provider);
     }
 
-    @ExpectPlatform
     public static <T extends ParticleOptions> void register(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> provider) {
-        throw new AssertionError();
+        com.talhanation.smallships.world.particles.fabric.ModParticleProvidersImpl.register(type, provider);
     }
 }

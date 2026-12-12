@@ -3,7 +3,6 @@ package com.talhanation.smallships.world.particles;
 import com.mojang.serialization.MapCodec;
 import com.talhanation.smallships.world.particles.cannon.DyedCannonShootOptions;
 import com.talhanation.smallships.world.particles.custom.CustomPoofParticleOptions;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -55,9 +54,8 @@ public class ModParticleTypes {
         return register(string, type);
     }
 
-    @ExpectPlatform
     public static @NotNull <T extends ParticleOptions> Supplier<ParticleType<T>> register(String string, ParticleType<T> particleType) {
-        throw new AssertionError();
+        return com.talhanation.smallships.world.particles.fabric.ModParticleTypesImpl.register(string, particleType);
     }
 
     private static class SimpleParticleTypeImpl extends SimpleParticleType {
