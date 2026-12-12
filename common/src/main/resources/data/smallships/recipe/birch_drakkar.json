@@ -4,15 +4,15 @@
   "group": "drakkar",
   "pattern": [
     "sys",
-    "xlx",
+    "ili",
     "bbb"
   ],
   "key": {
     "y": "smallships:sail",
-    "x": "minecraft:chest",
+    "s": "minecraft:shield",
+    "i": "minecraft:iron_block",
     "l": "minecraft:lead",
-    "s": "minecraft:string",
-    "b": "minecraft:birch_boat"
+    "b": "minecraft:birch_chest_boat"
   },
   "result": {
     "count": 1,

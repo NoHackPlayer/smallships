@@ -1,13 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "  S",
+    "IFS",
     "III",
-    " LL"
+    "CLL"
   ],
   "key": {
     "L": "#minecraft:logs",
-    "S": "minecraft:string",
+    "F": "minecraft:flint_and_steel",
+    "S": "minecraft:gunpowder",
+    "C": "minecraft:copper_block",
     "I": "minecraft:iron_block"
   },
   "result": {

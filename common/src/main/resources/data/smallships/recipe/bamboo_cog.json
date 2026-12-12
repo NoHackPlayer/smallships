@@ -4,12 +4,15 @@
   "group": "cog",
   "pattern": [
     "lsl",
+    "ici",
     "bbb"
   ],
   "key": {
     "s": "smallships:sail",
     "l": "minecraft:lead",
-    "b": "minecraft:bamboo_raft"
+    "i": "minecraft:iron_ingot",
+    "c": "minecraft:barrel",
+    "b": "minecraft:bamboo_chest_raft"
   },
   "result": {
     "count": 1,

@@ -3,10 +3,11 @@
   "pattern": [
     "xxx",
     "xIx",
-    "sIs"
+    "sFs"
   ],
   "key": {
     "I": "#minecraft:logs",
+    "F": "minecraft:iron_ingot",
     "x": "#minecraft:wool",
     "s": "minecraft:lead"
   },

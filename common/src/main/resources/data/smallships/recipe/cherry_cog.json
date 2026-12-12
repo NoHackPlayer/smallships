@@ -4,12 +4,15 @@
   "group": "cog",
   "pattern": [
     "lsl",
+    "ici",
     "bbb"
   ],
   "key": {
-    "l": "minecraft:lead",
     "s": "smallships:sail",
-    "b": "minecraft:cherry_boat"
+    "l": "minecraft:lead",
+    "i": "minecraft:iron_ingot",
+    "c": "minecraft:barrel",
+    "b": "minecraft:cherry_chest_boat"
   },
   "result": {
     "count": 1,

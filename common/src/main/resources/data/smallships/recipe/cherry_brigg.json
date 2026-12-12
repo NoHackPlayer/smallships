@@ -4,11 +4,14 @@
   "group": "brigg",
   "pattern": [
     "sls",
+    "ici",
     "bbb"
   ],
   "key": {
-    "l": "minecraft:lead",
+    "l": "minecraft:compass",
     "s": "smallships:sail",
+    "i": "minecraft:iron_block",
+    "c": "minecraft:gold_block",
     "b": "minecraft:cherry_chest_boat"
   },
   "result": {

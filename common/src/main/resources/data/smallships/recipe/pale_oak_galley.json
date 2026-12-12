@@ -3,15 +3,16 @@
   "category": "misc",
   "group": "galley",
   "pattern": [
-    "lll",
-    "csc",
+    "lcl",
+    "isi",
     "bbb"
   ],
   "key": {
     "s": "smallships:sail",
-    "c": "minecraft:chest",
+    "c": "minecraft:compass",
     "l": "minecraft:lead",
-    "b": "minecraft:pale_oak_boat"
+    "i": "minecraft:copper_block",
+    "b": "minecraft:pale_oak_chest_boat"
   },
   "result": {
     "count": 1,

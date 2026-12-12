@@ -2,17 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "###",
-    "#G#",
+    "#T#",
     "###"
   ],
   "key": {
     "#": "minecraft:iron_ingot",
-    "G": "minecraft:gunpowder"
+    "T": "minecraft:tnt"
   },
   "result": {
     "count": 2,
     "id": "smallships:cannon_ball"
   }
 }
-
-

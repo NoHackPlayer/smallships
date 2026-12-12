@@ -3,18 +3,19 @@
   "category": "misc",
   "group": "galley",
   "pattern": [
-    "lll",
-    "csc",
+    "lcl",
+    "isi",
     "bbb"
   ],
   "key": {
     "s": "smallships:sail",
-    "c": "minecraft:chest",
+    "c": "minecraft:compass",
     "l": "minecraft:lead",
-    "b": "minecraft:bamboo_raft"
+    "i": "minecraft:copper_block",
+    "b": "minecraft:bamboo_chest_raft"
   },
   "result": {
     "count": 1,
-    "id": "smallships:bamboo_cog"
+    "id": "smallships:bamboo_galley"
   }
 }
