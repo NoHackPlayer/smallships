@@ -13,14 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AbstractBoatMixin {
     @Shadow protected abstract void controlBoat();
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/AbstractBoat;isLocalInstanceAuthoritative()Z"))
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat;isLocalInstanceAuthoritative()Z"))
     private void tickClientAndServerControlBoat(CallbackInfo ci) {
         if (((AbstractBoat)(Object)this instanceof Ship)) {
             this.controlBoat();
         }
     }
 
-    @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/AbstractBoat;controlBoat()V"))
+    @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat;controlBoat()V"))
     private boolean tickCancelControlBoatHereForShip(AbstractBoat instance) {
         return !(((AbstractBoat)(Object)this) instanceof Ship);
     }
