@@ -308,25 +308,21 @@ public abstract class Ship extends AbstractBoat {
         }
 
         if(this.isInWater() && !this.isShipLeashed() && !this.isSunken() && !isLocked()){
-            if(this instanceof Paddleable && this instanceof Sailable sailShip){
-                if(isForward() && getDriver() != null){
-                    setPoint = (maxSpeed * 12/16F) * (1 + (1 + sailShip.getSailState()) * 0.1F);
-                } else
-                    switch (sailShip.getSailState()){ // Speed depending on sail state
-                    case 0 -> setPoint =  0;
-                    case 1 -> setPoint = maxSpeed * 4/16F;
-                    case 2 -> setPoint = maxSpeed * 8/16F;
-                    case 3 -> setPoint = maxSpeed * 12/16F;
-                    case 4 -> setPoint = maxSpeed * 16/16F;
-                }
-            }
-            else if (this instanceof Sailable sailShip) {
-                switch (sailShip.getSailState()){ // Speed depending on sail state
-                    case 0 -> setPoint =  0;
-                    case 1 -> setPoint = maxSpeed * 4/16F;
-                    case 2 -> setPoint = maxSpeed * 8/16F;
-                    case 3 -> setPoint = maxSpeed * 12/16F;
-                    case 4 -> setPoint = maxSpeed * 16/16F;
+            if (this instanceof Sailable sailShip) {
+                byte sailState = sailShip.getSailState();
+                if (sailState == 0) {
+                    setPoint = 0;
+                } else {
+                    switch (sailState) { // Speed depending on sail state
+                        case 1 -> setPoint = maxSpeed * 4 / 16F;
+                        case 2 -> setPoint = maxSpeed * 8 / 16F;
+                        case 3 -> setPoint = maxSpeed * 12 / 16F;
+                        case 4 -> setPoint = maxSpeed * 16 / 16F;
+                        default -> setPoint = 0;
+                    }
+                    if (this instanceof Paddleable && isForward() && getDriver() != null) {
+                        setPoint = Math.min(maxSpeed, setPoint * 1.15F);
+                    }
                 }
             }
             this.calculateSpeed(acceleration);
