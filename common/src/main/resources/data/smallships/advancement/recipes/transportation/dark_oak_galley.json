@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:dark_oak_galley"
+        "recipes": [
+          "smallships:dark_oak_galley"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

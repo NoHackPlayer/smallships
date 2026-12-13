@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:oak_drakkar"
+        "recipes": [
+          "smallships:oak_drakkar"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

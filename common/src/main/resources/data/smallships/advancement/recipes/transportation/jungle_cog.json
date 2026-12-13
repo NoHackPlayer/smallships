@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:jungle_cog"
+        "recipes": [
+          "smallships:jungle_cog"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

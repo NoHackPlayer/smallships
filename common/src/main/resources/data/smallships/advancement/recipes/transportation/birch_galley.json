@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:birch_galley"
+        "recipes": [
+          "smallships:birch_galley"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

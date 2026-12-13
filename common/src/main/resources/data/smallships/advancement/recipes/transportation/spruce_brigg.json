@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:spruce_brigg"
+        "recipes": [
+          "smallships:spruce_brigg"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:oak_cog"
+        "recipes": [
+          "smallships:oak_cog"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

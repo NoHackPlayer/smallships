@@ -13,7 +13,9 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:cannon"
+        "recipes": [
+          "smallships:cannon"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:mangrove_cog"
+        "recipes": [
+          "smallships:mangrove_cog"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

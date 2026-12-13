@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:acacia_drakkar"
+        "recipes": [
+          "smallships:acacia_drakkar"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:bamboo_galley"
+        "recipes": [
+          "smallships:bamboo_galley"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

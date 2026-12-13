@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:mangrove_galley"
+        "recipes": [
+          "smallships:mangrove_galley"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:acacia_cog"
+        "recipes": [
+          "smallships:acacia_cog"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

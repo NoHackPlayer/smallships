@@ -3,7 +3,9 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "smallships:jungle_drakkar"
+        "recipes": [
+          "smallships:jungle_drakkar"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },
