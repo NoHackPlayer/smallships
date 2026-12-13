@@ -29,7 +29,7 @@ public class ModItemsImpl {
     }
 
     static {
-        if (SmallShipsConfig.Common.smallshipsItemGroupEnable.get()) {
+        {
             //CUSTOM CREATIVE MENU TAB
             ResourceKey<CreativeModeTab> creativeModeTab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(SmallShipsMod.MOD_ID, "creative_mode_tab"));
 
@@ -45,26 +45,6 @@ public class ModItemsImpl {
                     .build();
 
             Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, creativeModeTab, customCreativeModeTab);
-        } else {
-            //VANILLA CREATIVE MENU TAB
-            CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COLORED_BLOCKS).register(entries -> {
-                entries.accept(ModItems.SAIL);
-            });
-
-            CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
-                entries.insertAfter(Items.CROSSBOW, ModItems.CANNON, ModItems.CANNON_BALL);
-            });
-
-            CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
-                List<Item> shipItems = new ArrayList<>();
-                for (Ship.Type type : Ship.Type.values()) {
-                    shipItems.add(ModItems.COG_ITEMS.get(type));
-                    shipItems.add(ModItems.BRIGG_ITEMS.get(type));
-                    shipItems.add(ModItems.GALLEY_ITEMS.get(type));
-                    shipItems.add(ModItems.DRAKKAR_ITEMS.get(type));
-                }
-                entries.insertBefore(Items.RAIL, shipItems.toArray(Item[]::new));
-            });
         }
 
         register("sail", SailItem::new, new Item.Properties().stacksTo(16));
