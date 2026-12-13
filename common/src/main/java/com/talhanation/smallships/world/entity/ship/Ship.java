@@ -8,8 +8,7 @@ import com.talhanation.smallships.network.ModPackets;
 import com.talhanation.smallships.network.packet.ServerboundUpdateShipControlPacket;
 import com.talhanation.smallships.world.entity.projectile.ShipCannon;
 import com.talhanation.smallships.world.entity.ship.abilities.*;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.Minecraft;
+import com.talhanation.smallships.client.ShipClientHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -85,7 +84,7 @@ public abstract class Ship extends AbstractBoat {
     private float setPoint;
     public final List<ShipCannon> CANNONS = new ArrayList<>();
     public float maxSpeed;
-    private CameraType previousCameraType;
+    private Object previousCameraType;
 
     public Ship(EntityType<? extends AbstractBoat> entityType, Level level) {
         super(entityType, level, () -> Items.AIR);
@@ -535,9 +534,8 @@ public abstract class Ship extends AbstractBoat {
     @Override
     protected void addPassenger(Entity entity) {
         // Auto third person: Enable
-        if (this.level().isClientSide() && SmallShipsConfig.Client.shipGeneralCameraAutoThirdPerson.get() && Objects.equals(Minecraft.getInstance().player, entity)) {
-            this.previousCameraType = Minecraft.getInstance().options.getCameraType();
-            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (this.level().isClientSide()) {
+            this.previousCameraType = ShipClientHelper.onAddPassenger(entity, this.previousCameraType);
         }
         super.addPassenger(entity);
     }
@@ -545,8 +543,8 @@ public abstract class Ship extends AbstractBoat {
     @Override
     protected void removePassenger(Entity entity) {
         // Auto third person: Disable
-        if (this.level().isClientSide() && SmallShipsConfig.Client.shipGeneralCameraAutoThirdPerson.get() && Objects.equals(Minecraft.getInstance().player, entity)) {
-            Minecraft.getInstance().options.setCameraType(this.previousCameraType);
+        if (this.level().isClientSide()) {
+            ShipClientHelper.onRemovePassenger(entity, this.previousCameraType);
         }
         super.removePassenger(entity);
     }
@@ -722,13 +720,11 @@ public abstract class Ship extends AbstractBoat {
         }
 
         if (passengers.get(0) instanceof Player player) {
-            if(this.level().isClientSide()){
-                Minecraft minecraft = Minecraft.getInstance();
-                Player instancePlayer = minecraft.player;
-
-                return player.equals(instancePlayer) ? player : null;
+            if (this.level().isClientSide()) {
+                return ShipClientHelper.getClientDriver(player);
+            } else {
+                return (Player) passengers.get(0);
             }
-            else return (Player) passengers.get(0);
         }
 
         return null;
