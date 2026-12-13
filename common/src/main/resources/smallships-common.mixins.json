@@ -14,8 +14,7 @@
     "controlling.AbstractBoatAccessor",
     "controlling.AbstractBoatMixin",
     "entity.EntityMixin",
-    "entity.LivingEntityMixin",
-    "entity.ServerEntityMixin"
+    "entity.LivingEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
